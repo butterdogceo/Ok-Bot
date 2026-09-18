@@ -70,7 +70,8 @@ if (!CHANNEL_ID || !DISCORD_TOKEN) {
 }
 
 function isMatch(text) {
-  const cleaned = text.toLowerCase().trim();
+  // Lowercase, trim whitespace, and trim punctuation from the start and end of the string
+  const cleaned = text.toLowerCase().trim().replace(/^[\s.,!?;:()]+|[\s.,!?;:()]+$/g, '');
   return /^(?=.)((o)+(k)+(ay)?|(k)+|👌|🆗|oh kay|ohkay|oll korrect|o k|oh k|o kay|o k a y|oki|okie|oak k|okey|oh key)(\s|$)/i.test(cleaned);
 }
 
