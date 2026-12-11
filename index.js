@@ -179,7 +179,7 @@ async function onInteractionCreate(interaction) {
       break;
     }
     case SET_CURRENT_STREAK_COMMAND: {
-      const newStreak = interaction.options.getNumber('new_streak', true);
+      const newStreak = interaction.options.getInteger('new_streak', true);
       if (!newStreak || !Number.isInteger(newStreak)) {
         await interaction.reply({ content: 'Missing or invalid new_streak', flags: MessageFlags.Ephemeral });
         break;
@@ -190,7 +190,7 @@ async function onInteractionCreate(interaction) {
       break;
     }
     case SET_LONGEST_STREAK_COMMAND: {
-      const newStreak = interaction.options.getNumber('new_streak', true);
+      const newStreak = interaction.options.getInteger('new_streak', true);
       if (!newStreak || !Number.isInteger(newStreak)) {
         await interaction.reply({ content: 'Missing or invalid new_streak', flags: MessageFlags.Ephemeral });
         break;
