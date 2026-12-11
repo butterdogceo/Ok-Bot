@@ -63,14 +63,10 @@ const MENTION_RESPONSES = [
   "Ping me and I'll make sure to shut myself down rn",
   "stfu fatass"
 ];
-const IGNORED_USER_IDS = [
-  "155149108183695360", // dyno
-  "1100203264957497427", // shuttle ai
-  "678344927997853742", // sapphire
-];
 const RESET_PING_COMMAND = 'reset_channel_ping';
-const SET_LONGEST_STREAK = 'set_longest_streak';
-const SET_CURRENT_STREAK = 'set_current_streak';
+const SET_LONGEST_STREAK_COMMAND = 'set_longest_streak';
+const SET_CURRENT_STREAK_COMMAND = 'set_current_streak';
+const GET_STATS_COMMAND = 'get_stats';
 
 if (!CHANNEL_ID || !DISCORD_TOKEN) {
   console.error('Missing DISCORD_TOKEN or CHANNEL_ID in environment variables.');
@@ -99,9 +95,9 @@ const resetPingCommand = new SlashCommandBuilder()
   .setName(RESET_PING_COMMAND)
   .setDescription('Reset the last mention channel value');
 const setCurrentStreakCommand = new SlashCommandBuilder()
-  .setName(SET_CURRENT_STREAK);
+  .setName(SET_CURRENT_STREAK_COMMAND);
 const setLongestStreakCommand = new SlashCommandBuilder()
-  .setName(SET_LONGEST_STREAK);
+  .setName(SET_LONGEST_STREAK_COMMAND);
 
 async function onMessageCreate(message) {
   // Ignore messages from ourselves
@@ -164,7 +160,7 @@ async function onInteractionCreate(interaction) {
       await interaction.reply({ content: 'Successfully reset mention channel value', flags: MessageFlags.Ephemeral });
       break;
     
-    case SET_CURRENT_STREAK:
+    case SET_CURRENT_STREAK_COMMAND:
       const newCurrentStreak = interaction.options.getNumber('new_streak', true);
       if (!newCurrentStreak || !Number.isInteger(newCurrentStreak)) {
         await interaction.reply({ content: 'missing or invalid new_streak', flags: MessageFlags.Ephemeral });
@@ -175,7 +171,7 @@ async function onInteractionCreate(interaction) {
       await interaction.reply({ content: 'success', flags: MessageFlags.Ephemeral });
       break;
 
-    case SET_LONGEST_STREAK:
+    case SET_LONGEST_STREAK_COMMAND:
       const newLongestStreak = interaction.options.getNumber('new_streak', true);
       if (!newLongestStreak || !Number.isInteger(newLongestStreak)) {
         await interaction.reply({ content: 'missing or invalid new_streak', flags: MessageFlags.Ephemeral });
@@ -184,6 +180,13 @@ async function onInteractionCreate(interaction) {
       longestStreak = newLongestStreak;
       saveStats();
       await interaction.reply({ content: 'success', flags: MessageFlags.Ephemeral });
+      break;
+
+    case GET_STATS_COMMAND:
+      await interaction.reply({ 
+        content: `Current Streak: ${currentStreak}\nLongest Streak: ${longestStreak}`,
+        flags: MessageFlags.Ephemeral
+      });
       break;
     
     default:
