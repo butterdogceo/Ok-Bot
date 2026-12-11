@@ -15,6 +15,7 @@ const client = new Client({
 
 const CHANNEL_ID = process.env.CHANNEL_ID;
 const DISCORD_TOKEN = process.env.DISCORD_TOKEN;
+const ADMIN_USER_ID = process.env.ADMIN_USER_ID;
 const STATS_FILE_NAME = 'stats.json';
 const FAIL_RESPONSES = [
   "Bro is NOT ok 😭🥶🤬",
@@ -62,7 +63,14 @@ const MENTION_RESPONSES = [
   "Ping me and I'll make sure to shut myself down rn",
   "stfu fatass"
 ];
+const IGNORED_USER_IDS = [
+  "155149108183695360", // dyno
+  "1100203264957497427", // shuttle ai
+  "678344927997853742", // sapphire
+];
 const RESET_PING_COMMAND = 'reset_channel_ping';
+const SET_LONGEST_STREAK = 'set_longest_streak';
+const SET_CURRENT_STREAK = 'set_current_streak';
 
 if (!CHANNEL_ID || !DISCORD_TOKEN) {
   console.error('Missing DISCORD_TOKEN or CHANNEL_ID in environment variables.');
@@ -87,9 +95,13 @@ let currentStreak = 0;
 let longestStreak = 0;
 let lastSenderId = null;
 let lastMentionChannel = 0;
-let resetPingCommand = new SlashCommandBuilder()
+const resetPingCommand = new SlashCommandBuilder()
   .setName(RESET_PING_COMMAND)
   .setDescription('Reset the last mention channel value');
+const setCurrentStreakCommand = new SlashCommandBuilder()
+  .setName(SET_CURRENT_STREAK);
+const setLongestStreakCommand = new SlashCommandBuilder()
+  .setName(SET_LONGEST_STREAK);
 
 async function onMessageCreate(message) {
   // Ignore messages from ourselves
@@ -142,13 +154,41 @@ async function onMessageCreate(message) {
 async function onInteractionCreate(interaction) {
   if (!interaction.isChatInputCommand()) return;
 
-  if (interaction.commandName === RESET_PING_COMMAND) {
-    if (interaction.member.permissions.has('ManageMessages')) {
+  if (interaction.member.id !== ADMIN_USER_ID) {
+    return await interaction.reply({ content: 'Yo bro U can NOT run this command', flags: MessageFlags.Ephemeral });
+  }
+
+  switch (interaction.commandName) {
+    case RESET_PING_COMMAND:
       lastMentionChannel = null;
       await interaction.reply({ content: 'Successfully reset mention channel value', flags: MessageFlags.Ephemeral });
-    } else {
-      await interaction.reply({ content: 'Yo bro U can NOT run this command', flags: MessageFlags.Ephemeral });
-    }
+      break;
+    
+    case SET_CURRENT_STREAK:
+      const newCurrentStreak = interaction.options.getNumber('new_streak', true);
+      if (!newCurrentStreak || !Number.isInteger(newCurrentStreak)) {
+        await interaction.reply({ content: 'missing or invalid new_streak', flags: MessageFlags.Ephemeral });
+        break;
+      }
+      currentStreak = newCurrentStreak;
+      saveStats();
+      await interaction.reply({ content: 'success', flags: MessageFlags.Ephemeral });
+      break;
+
+    case SET_LONGEST_STREAK:
+      const newLongestStreak = interaction.options.getNumber('new_streak', true);
+      if (!newLongestStreak || !Number.isInteger(newLongestStreak)) {
+        await interaction.reply({ content: 'missing or invalid new_streak', flags: MessageFlags.Ephemeral });
+        break;
+      }
+      longestStreak = newLongestStreak;
+      saveStats();
+      await interaction.reply({ content: 'success', flags: MessageFlags.Ephemeral });
+      break;
+    
+    default:
+      await interaction.reply({ content: 'unknown command' , flags: MessageFlags.Ephemeral });
+      break;
   }
 }
 
@@ -169,7 +209,7 @@ client.once('clientReady', async () => {
   }
 
   try {
-    await client.application.commands.set([resetPingCommand]);
+    await client.application.commands.set([resetPingCommand, setCurrentStreakCommand, setLongestStreakCommand]);
   } catch (err) {
     console.error('Error registering slash command:', err);
   }
