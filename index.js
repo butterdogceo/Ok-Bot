@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { Client, GatewayIntentBits, MessageFlags, Partials, SlashCommandBuilder, SlashCommandIntegerOption } from 'discord.js';
+import { Client, GatewayIntentBits, MessageFlags, Partials, SlashCommandBuilder } from 'discord.js';
 import fs from 'fs';
 
 const client = new Client({
@@ -96,21 +96,23 @@ const resetPingCommand = new SlashCommandBuilder()
   .setDescription('Reset the last mention channel value');
 const setCurrentStreakCommand = new SlashCommandBuilder()
   .setName(SET_CURRENT_STREAK_COMMAND)
-  .setDescription('Sets the current streak to the provided new_streak')
-  .addIntegerOption(
-    new SlashCommandIntegerOption()
-      .setMinValue(0)
+  .setDescription('Sets the current streak')
+  .addIntegerOption((option) =>
+      option.setMinValue(0)
       .setMaxValue(999)
       .setName('new_streak')
+      .setDescription('The new value')
+      .setRequired(true)
   );
 const setLongestStreakCommand = new SlashCommandBuilder()
   .setName(SET_LONGEST_STREAK_COMMAND)
-  .setDescription('Sets the longest streak to the provided new_streak')
-  .addIntegerOption(
-    new SlashCommandIntegerOption()
-      .setMinValue(0)
+  .setDescription('Sets the longest streak')
+  .addIntegerOption((option) =>
+      option.setMinValue(0)
       .setMaxValue(999)
       .setName('new_streak')
+      .setDescription('The new value')
+      .setRequired(true)
   );
 const getStatsCommand = new SlashCommandBuilder()
   .setName(GET_STATS_COMMAND)
