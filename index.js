@@ -96,6 +96,7 @@ const resetPingCommand = new SlashCommandBuilder()
   .setDescription('Reset the last mention channel value');
 const setCurrentStreakCommand = new SlashCommandBuilder()
   .setName(SET_CURRENT_STREAK_COMMAND)
+  .setDescription('Sets the current streak to the provided new_streak')
   .addIntegerOption(
     new SlashCommandIntegerOption()
       .setMinValue(0)
@@ -104,6 +105,7 @@ const setCurrentStreakCommand = new SlashCommandBuilder()
   );
 const setLongestStreakCommand = new SlashCommandBuilder()
   .setName(SET_LONGEST_STREAK_COMMAND)
+  .setDescription('Sets the longest streak to the provided new_streak')
   .addIntegerOption(
     new SlashCommandIntegerOption()
       .setMinValue(0)
@@ -111,7 +113,8 @@ const setLongestStreakCommand = new SlashCommandBuilder()
       .setName('new_streak')
   );
 const getStatsCommand = new SlashCommandBuilder()
-  .setName(GET_STATS_COMMAND);
+  .setName(GET_STATS_COMMAND)
+  .setDescription('Returns the current and longest streak');
 
 async function onMessageCreate(message) {
   // Ignore messages from ourselves
