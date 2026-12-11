@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { Client, GatewayIntentBits, MessageFlags, Partials, SlashCommandBuilder } from 'discord.js';
+import { Client, GatewayIntentBits, MessageFlags, Partials, SlashCommandBuilder, SlashCommandIntegerOption } from 'discord.js';
 import fs from 'fs';
 
 const client = new Client({
@@ -95,9 +95,23 @@ const resetPingCommand = new SlashCommandBuilder()
   .setName(RESET_PING_COMMAND)
   .setDescription('Reset the last mention channel value');
 const setCurrentStreakCommand = new SlashCommandBuilder()
-  .setName(SET_CURRENT_STREAK_COMMAND);
+  .setName(SET_CURRENT_STREAK_COMMAND)
+  .addIntegerOption(
+    new SlashCommandIntegerOption()
+      .setMinValue(0)
+      .setMaxValue(999)
+      .setName('new_streak')
+  );
 const setLongestStreakCommand = new SlashCommandBuilder()
-  .setName(SET_LONGEST_STREAK_COMMAND);
+  .setName(SET_LONGEST_STREAK_COMMAND)
+  .addIntegerOption(
+    new SlashCommandIntegerOption()
+      .setMinValue(0)
+      .setMaxValue(999)
+      .setName('new_streak')
+  );
+const getStatsCommand = new SlashCommandBuilder()
+  .setName(GET_STATS_COMMAND);
 
 async function onMessageCreate(message) {
   // Ignore messages from ourselves
@@ -135,8 +149,7 @@ async function onMessageCreate(message) {
       lastSenderId = null;
       saveStats();
     }
-  } else {
-    // Check if the bot was mentioned in other channels
+
     if (message.mentions.has(client.user)) {
       if (lastMentionChannel === message.channel.id) return; // Prevent spam in the same channel
       lastMentionChannel = message.channel.id;
@@ -155,43 +168,42 @@ async function onInteractionCreate(interaction) {
   }
 
   switch (interaction.commandName) {
-    case RESET_PING_COMMAND:
+    case RESET_PING_COMMAND: {
       lastMentionChannel = null;
       await interaction.reply({ content: 'Successfully reset mention channel value', flags: MessageFlags.Ephemeral });
       break;
-    
-    case SET_CURRENT_STREAK_COMMAND:
-      const newCurrentStreak = interaction.options.getNumber('new_streak', true);
-      if (!newCurrentStreak || !Number.isInteger(newCurrentStreak)) {
-        await interaction.reply({ content: 'missing or invalid new_streak', flags: MessageFlags.Ephemeral });
+    }
+    case SET_CURRENT_STREAK_COMMAND: {
+      const newStreak = interaction.options.getNumber('new_streak', true);
+      if (!newStreak || !Number.isInteger(newStreak)) {
+        await interaction.reply({ content: 'Missing or invalid new_streak', flags: MessageFlags.Ephemeral });
         break;
       }
-      currentStreak = newCurrentStreak;
+      currentStreak = newStreak;
       saveStats();
-      await interaction.reply({ content: 'success', flags: MessageFlags.Ephemeral });
+      await interaction.reply({ content: 'Success', flags: MessageFlags.Ephemeral });
       break;
-
-    case SET_LONGEST_STREAK_COMMAND:
-      const newLongestStreak = interaction.options.getNumber('new_streak', true);
-      if (!newLongestStreak || !Number.isInteger(newLongestStreak)) {
-        await interaction.reply({ content: 'missing or invalid new_streak', flags: MessageFlags.Ephemeral });
+    }
+    case SET_LONGEST_STREAK_COMMAND: {
+      const newStreak = interaction.options.getNumber('new_streak', true);
+      if (!newStreak || !Number.isInteger(newStreak)) {
+        await interaction.reply({ content: 'Missing or invalid new_streak', flags: MessageFlags.Ephemeral });
         break;
       }
-      longestStreak = newLongestStreak;
+      longestStreak = newStreak;
       saveStats();
-      await interaction.reply({ content: 'success', flags: MessageFlags.Ephemeral });
+      await interaction.reply({ content: 'Success', flags: MessageFlags.Ephemeral });
       break;
-
-    case GET_STATS_COMMAND:
+    }
+    case GET_STATS_COMMAND: {
       await interaction.reply({ 
         content: `Current Streak: ${currentStreak}\nLongest Streak: ${longestStreak}`,
         flags: MessageFlags.Ephemeral
       });
       break;
-    
+    }
     default:
-      await interaction.reply({ content: 'unknown command' , flags: MessageFlags.Ephemeral });
-      break;
+      await interaction.reply({ content: 'Unknown command' , flags: MessageFlags.Ephemeral });
   }
 }
 
@@ -212,7 +224,7 @@ client.once('clientReady', async () => {
   }
 
   try {
-    await client.application.commands.set([resetPingCommand, setCurrentStreakCommand, setLongestStreakCommand]);
+    await client.application.commands.set([resetPingCommand, setCurrentStreakCommand, setLongestStreakCommand, getStatsCommand]);
   } catch (err) {
     console.error('Error registering slash command:', err);
   }
